@@ -1,0 +1,3 @@
+Testando a publicação automática no Threads via API 🙌
+
+Texto curto, em primeira pessoa, com acento e um único emoji pra validar o fluxo ponta a ponta.

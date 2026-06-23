@@ -1,0 +1,16 @@
+# Credenciais (NUNCA commitar). Só o .env.example vai pro repositório.
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# OS
+.DS_Store
+Thumbs.db
