@@ -1,4 +1,4 @@
-# Credenciais (NUNCA commitar). Só o .env.example vai pro repositório.
+# Credentials (NEVER commit). Only .env.example goes into the repository.
 .env
 .env.*
 !.env.example

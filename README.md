@@ -1,26 +1,26 @@
 # Threads Publisher
 
-Publica, lista e deleta posts no Threads via API oficial da Meta (Graph API).
+Create, list and delete posts on Threads through the official Meta API (Graph API).
 
 - Base: `https://graph.threads.net/v1.0`
-- Produto: Threads API (Meta for Developers)
+- Product: Threads API (Meta for Developers)
 
-## Tom de voz
+## Tone of voice
 
-Antes de redigir qualquer post, **leia o `tom-voz.md`** desta pasta e siga aquelas diretrizes:
-linguagem natural, calorosa, sem corporativês e sem travessão. Sempre confirme o texto com a
-pessoa dona da conta antes de publicar.
+Before writing any post, **read `voice.md`** in this folder and follow those guidelines:
+natural, warm language, no corporate jargon and no em dashes. Always confirm the text with the
+account owner before publishing.
 
-**Regra de emoji:** no máximo **1 emoji por publicação**. Nunca usar 2 ou mais emojis na
-mesma publicação (vale o post inteiro, não por linha).
+**Emoji rule:** at most **1 emoji per post**. Never use 2 or more emojis in the same post
+(counts for the whole post, not per line).
 
-## Arquivos
+## Files
 
-- `post.py`: cria, lista e deleta posts (`create-post`, `list-posts`, `delete-post`); com `--image` sobe a imagem no WordPress e usa a URL.
-- `auth.py`: faz o OAuth, troca por token long-lived e grava token/user_id no `.env`.
-- `.env.example`: modelo das credenciais. Copie para `.env` e preencha. O `.env` real **não deve ser commitado**.
-- `tom-voz.md`: diretrizes de tom de voz.
-- `requirements.txt`: dependência `requests`.
+- `post.py`: creates, lists and deletes posts (`create-post`, `list-posts`, `delete-post`); with `--image` it uploads the image to WordPress and uses the URL.
+- `auth.py`: runs the OAuth flow, exchanges for a long-lived token and writes token/user_id to `.env`.
+- `.env.example`: credentials template. Copy it to `.env` and fill it in. The real `.env` **must not be committed**.
+- `voice.md`: tone of voice guidelines.
+- `requirements.txt`: dependency (`requests`).
 
 ## Setup
 
@@ -28,123 +28,123 @@ mesma publicação (vale o post inteiro, não por linha).
 pip install -r requirements.txt
 ```
 
-Copie o `.env.example` para `.env` e preencha. Com um token long-lived (validade ~60 dias /
-5184000s) no `.env`, basta usar o `post.py` direto.
+Copy `.env.example` to `.env` and fill it in. With a valid long-lived token (~60 days) in
+`.env`, just use `post.py` directly.
 
-## Uso
+## Usage
 
-Publicar texto (limite 500 bytes UTF-8):
-
-```powershell
-python post.py create-post --text "Teste via Threads API"
-```
-
-Publicar com imagem por URL pública:
+Publish text (limit 500 UTF-8 bytes):
 
 ```powershell
-python post.py create-post --text "Post com imagem" --image-url "https://exemplo.com/imagem.jpg"
+python post.py create-post --text "Test via Threads API"
 ```
 
-Publicar com imagem **local** (sobe sozinho no WordPress e usa a URL):
+Publish with an image by public URL:
 
 ```powershell
-python post.py create-post --text "Post com imagem" --image "C:\caminho\imagem.png"
+python post.py create-post --text "Post with image" --image-url "https://example.com/image.jpg"
 ```
 
-O `--image` faz upload do arquivo na biblioteca de mídia de um WordPress (REST API
-`POST /wp-json/wp/v2/media` + Application Password em Basic Auth), pega o `source_url` e passa
-pro Threads como `image_url`. O Threads baixa a imagem pro CDN dele ao publicar, então o post
-fica intacto mesmo que a imagem saia do WP depois (mas não precisa deletar, o WP é o host).
-Aceita png/jpg/jpeg/gif/webp. Use `--image` OU `--image-url`, nunca os dois juntos.
+Publish with a **local** image (auto-uploads to WordPress and uses the URL):
 
-Listar posts recentes:
+```powershell
+python post.py create-post --text "Post with image" --image "C:\path\image.png"
+```
+
+`--image` uploads the file to a WordPress media library (REST API
+`POST /wp-json/wp/v2/media` + Application Password via Basic Auth), takes the `source_url` and
+passes it to Threads as `image_url`. Threads downloads the image to its own CDN when publishing,
+so the post stays intact even if the image later leaves WordPress (no need to delete it, WP is
+the host). Accepts png/jpg/jpeg/gif/webp. Use `--image` OR `--image-url`, never both.
+
+List recent posts:
 
 ```powershell
 python post.py list-posts
 ```
 
-Deletar um post (usa o `media_id` retornado ao publicar, ou o `id` do `list-posts`):
+Delete a post (uses the `media_id` returned when publishing, or the `id` from `list-posts`):
 
 ```powershell
 python post.py delete-post --post-id 1234567890123456
 ```
 
-## Configurar o WordPress (uma vez, para `--image`)
+## Configure WordPress (one time, for `--image`)
 
-Preencha no `.env`:
+Fill in `.env`:
 
-| Chave | Valor |
+| Key | Value |
 |---|---|
-| `WP_URL` | URL base do site, sem barra no fim. Ex: `https://meusite.com` |
-| `WP_USER` | seu usuário (login) do WordPress |
-| `WP_APP_PASSWORD` | uma **Application Password** (não a senha normal) |
+| `WP_URL` | Site base URL, no trailing slash. Ex: `https://mysite.com` |
+| `WP_USER` | your WordPress username (login) |
+| `WP_APP_PASSWORD` | an **Application Password** (not your normal password) |
 
-A Application Password se gera em **WP Admin > Usuários > Perfil > Senhas de aplicativo**
-(disponível no WordPress 5.6+, sob HTTPS). Pode colar com ou sem os espaços. O usuário precisa
-ter permissão de upload de mídia (Autor ou acima). Se a REST API estiver bloqueada por plugin
-de segurança, libere o endpoint `/wp-json/wp/v2/media`.
+Generate the Application Password in **WP Admin > Users > Profile > Application Passwords**
+(available in WordPress 5.6+, over HTTPS). You can paste it with or without spaces. The user
+needs media upload permission (Author or above). If the REST API is blocked by a security
+plugin, allow the `/wp-json/wp/v2/media` endpoint.
 
-## Deletar posts (permissão threads_delete)
+## Deleting posts (threads_delete permission)
 
-A Threads API suporta deletar posts do próprio usuário:
+The Threads API supports deleting the user's own posts:
 
 - Endpoint: `DELETE https://graph.threads.net/v1.0/{media-id}?access_token=...`
-- Exige a permissão **`threads_delete`** (além de `threads_basic`).
-- Limite: **100 deletes/dia** por conta.
+- Requires the **`threads_delete`** permission (besides `threads_basic`).
+- Limit: **100 deletes/day** per account.
 
-Se o token foi emitido sem `threads_delete`, para habilitar o delete:
+If the token was issued without `threads_delete`, to enable delete:
 
-1. Garanta que `threads_delete` está em `THREADS_SCOPES` no `.env` (`threads_basic,threads_content_publish,threads_delete`).
-2. Garanta que o app no Meta for Developers tem a permissão `threads_delete` disponível/aprovada.
-3. Rode `python auth.py` de novo (ver seção "Renovar token") pra gerar um token com o novo escopo.
+1. Make sure `threads_delete` is in `THREADS_SCOPES` in `.env` (`threads_basic,threads_content_publish,threads_delete`).
+2. Make sure the app on Meta for Developers has the `threads_delete` permission available/approved.
+3. Run `python auth.py` again (see "Refresh token") to mint a token with the new scope.
 
-Sem reautenticar, o `delete-post` retorna erro de permissão (o script avisa isso no output).
+Without re-authenticating, `delete-post` returns a permission error (the script warns about this in its output).
 
-## Emoji e caracteres especiais (IMPORTANTE)
+## Emoji and special characters (IMPORTANT)
 
-Para evitar que o emoji saia quebrado (ex.: `\U0001F4AA` literal no post), **passe o texto
-por arquivo**, nunca com escape de shell:
+To keep emojis from coming out broken (e.g. a literal `\U0001F4AA` in the post), **pass the
+text from a file**, never via shell escaping:
 
 ```powershell
 python post.py create-post --text "$(cat post.txt)"
 ```
 
-O `post.py` ainda tem duas proteções automáticas:
+`post.py` also has two automatic safeguards:
 
-- **Auto-decode:** se o texto chegar com escape literal (`\U0001F4AA`, `\uXXXX`, `\xXX`),
-  ele converte de volta pro caractere real antes de publicar.
-- **Fallback sem emoji:** se a API recusar o post (ou o texto passar de 500 bytes), ele tenta
-  de novo automaticamente removendo os emojis (acentos são preservados) e avisa no stderr.
+- **Auto-decode:** if the text arrives with a literal escape (`\U0001F4AA`, `\uXXXX`, `\xXX`),
+  it converts it back to the real character before publishing.
+- **Emoji fallback:** if the API rejects the post (or the text exceeds 500 bytes), it
+  automatically retries with the emojis removed (accents are preserved) and warns on stderr.
 
-## Renovar token (auth.py)
+## Refresh token (auth.py)
 
-O OAuth do Threads **exige callback HTTPS** (não aceita `http://localhost`). Para renovar:
+Threads OAuth **requires an HTTPS callback** (it does not accept `http://localhost`). To refresh:
 
-1. Suba um túnel HTTPS para `127.0.0.1:3000`, por exemplo:
+1. Bring up an HTTPS tunnel to `127.0.0.1:3000`, for example:
    ```powershell
    ssh -o StrictHostKeyChecking=no -R 80:127.0.0.1:3000 nokey@localhost.run
    ```
-2. Atualize a URL pública gerada em dois lugares:
-   - `THREADS_REDIRECT_URI` no `.env` (com o path `/auth/threads/callback`)
-   - "Valid OAuth Redirect URIs" no painel do app em Meta for Developers > Threads > OAuth
-3. Rode:
+2. Update the generated public URL in two places:
+   - `THREADS_REDIRECT_URI` in `.env` (with the path `/auth/threads/callback`)
+   - "Valid OAuth Redirect URIs" in the app panel at Meta for Developers > Threads > OAuth
+3. Run:
    ```powershell
    python auth.py
    ```
 
-A URL do túnel é temporária; se expirar, repita os passos.
+The tunnel URL is temporary; if it expires, repeat the steps.
 
-## Gotchas conhecidos
+## Known gotchas
 
-- `1349187`: login não seguro bloqueado, o callback precisa ser HTTPS.
-- `1349245`: o usuário de teste não aceitou o convite do app.
-- App pertencente a Business no Meta exige atribuir acesso pelo Business Manager.
-- `localtunnel`/`loca.lt` foi instável (502/503). `localhost.run` via SSH funcionou.
+- `1349187`: insecure login blocked, the callback must be HTTPS.
+- `1349245`: the test user did not accept the app invite.
+- An app owned by a Business on Meta requires granting access via Business Manager.
+- `localtunnel`/`loca.lt` was unstable (502/503). `localhost.run` over SSH worked.
 
-## Segurança
+## Security
 
-Não exponha o conteúdo do `.env` em respostas, logs ou commits. Veja [SECURITY.md](SECURITY.md).
+Do not expose the contents of `.env` in answers, logs or commits. See [SECURITY.md](SECURITY.md).
 
-## Licença
+## License
 
 [MIT](LICENSE). © 2026 Thales Gomes.

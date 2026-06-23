@@ -1,16 +1,16 @@
-# Contribuindo
+# Contributing
 
-Contribuições são bem-vindas. Este é um utilitário simples em Python, então o fluxo é leve.
+Contributions are welcome. This is a small Python utility, so the flow is light.
 
-## Como contribuir
+## How to contribute
 
-1. Abra uma issue descrevendo o bug ou a ideia antes de um PR grande.
-2. Faça um fork e crie uma branch a partir da branch padrão.
-3. Mantenha o estilo do código existente. Sem novas dependências pesadas (o projeto usa só `requests`).
-4. Teste localmente com uma conta de teste e o seu próprio `.env`.
-5. Garanta que nenhum segredo (`.env`, token, chave) entre no commit.
-6. Abra o PR explicando o que muda e por quê.
+1. Open an issue describing the bug or idea before a large PR.
+2. Fork and create a branch off the default branch.
+3. Keep the existing code style. No heavy new dependencies (the project uses only `requests`).
+4. Test locally with a test account and your own `.env`.
+5. Make sure no secret (`.env`, token, key) ends up in the commit.
+6. Open the PR explaining what changes and why.
 
-## Padrão de commit
+## Commit style
 
-Mensagens curtas e no imperativo. Ex.: `fix: trata erro 429 no upload`.
+Short, imperative messages. Ex.: `fix: handle 429 error on upload`.
